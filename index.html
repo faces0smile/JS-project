@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="SpendSmart — Smart Student Expense Analyser"/>
+  <title>SpendSmart — Expense Analyser</title>
+  <link rel="stylesheet" href="style 2.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <button class="sidebar__brand" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+      <div class="sidebar__icon-badge" aria-hidden="true">
+        <span class="sidebar__icon">💰</span>
+      </div>
+      <div class="sidebar__brand-text">
+        <div class="sidebar__title">SpendSmart</div>
+        <div class="sidebar__sub">Expense Analyser</div>
+      </div>
+      <span class="sidebar__chevron" aria-hidden="true">‹</span>
+    </button>
+
+    <nav class="sidebar__nav">
+      <div class="sidebar__nav-label">Menu</div>
+      <button class="nav-btn active" data-page="dashboard" aria-current="page">
+        <span class="nav-btn__icon" aria-hidden="true">📊</span>
+        <span class="nav-btn__label">Dashboard</span>
+      </button>
+      <button class="nav-btn" data-page="add">
+        <span class="nav-btn__icon" aria-hidden="true">➕</span>
+        <span class="nav-btn__label">Add Expense</span>
+      </button>
+      <button class="nav-btn" data-page="records">
+        <span class="nav-btn__icon" aria-hidden="true">📋</span>
+        <span class="nav-btn__label">Records</span>
+      </button>
+      <button class="nav-btn" data-page="calendar">
+        <span class="nav-btn__icon" aria-hidden="true">📅</span>
+        <span class="nav-btn__label">Calendar</span>
+      </button>
+      <button class="nav-btn" data-page="analysis">
+        <span class="nav-btn__icon" aria-hidden="true">📈</span>
+        <span class="nav-btn__label">Analysis</span>
+      </button>
+      <button class="nav-btn" data-page="budget">
+        <span class="nav-btn__icon" aria-hidden="true">🎯</span>
+        <span class="nav-btn__label">Budget</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="sidebar__month" id="sidebarMonth"></div>
+      <div class="sidebar__total-label">Total Spent</div>
+      <div class="sidebar__total" id="sidebarTotal" aria-live="polite">₹0</div>
+    </div>
+  </aside>
+
+  <!-- MOBILE TOPBAR -->
+  <header class="topbar" role="banner">
+    <button class="topbar__menu" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
+    <span class="topbar__title">SpendSmart</span>
+    <div class="topbar__actions">
+      <button class="theme-toggle" id="themeToggleMobile" aria-label="Toggle theme">🌙</button>
+      <span class="topbar__badge" id="topbarBudgetBadge" style="display:none" role="alert">⚠️</span>
+    </div>
+  </header>
+
+  <!-- Floating theme toggle (desktop) -->
+  <button class="theme-toggle theme-toggle--floating" id="themeToggleDesktop" aria-label="Toggle theme">🌙</button>
+
+  <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content" tabindex="-1">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard" aria-labelledby="dash-h1">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="dash-h1">Dashboard</h1>
+          <p class="page-sub" id="dashGreeting">Good day, Student! 👋</p>
+        </div>
+        <div class="header-month" id="dashMonth"></div>
+      </div>
+      <div class="summary-cards" role="region" aria-label="Summary statistics">
+        <div class="card card--blue">
+          <div class="card__label">Total Spent</div>
+          <div class="card__value" id="dashTotal" aria-live="polite">₹0</div>
+          <div class="card__sub" id="dashCount">0 expenses</div>
+        </div>
+        <div class="card card--green">
+          <div class="card__label">Budget Left</div>
+          <div class="card__value" id="dashLeft" aria-live="polite">₹—</div>
+          <div class="card__sub" id="dashBudgetSub">Set a budget →</div>
+        </div>
+        <div class="card card--orange">
+          <div class="card__label">Top Category</div>
+          <div class="card__value" id="dashTopCat">—</div>
+          <div class="card__sub" id="dashTopAmt">No data yet</div>
+        </div>
+        <div class="card card--purple">
+          <div class="card__label">Avg. Per Day</div>
+          <div class="card__value" id="dashAvg" aria-live="polite">₹0</div>
+          <div class="card__sub">this month</div>
+        </div>
+      </div>
+      <div class="alert-banner" id="alertBanner" style="display:none" role="alert" aria-live="assertive">
+        <span aria-hidden="true">⚠️</span>
+        <span id="alertMsg"></span>
+        <button id="alertClose" aria-label="Dismiss">✕</button>
+      </div>
+      <div class="section-block">
+        <div class="section-block__header">
+          <h2 class="section-block__title">Spending by Category</h2>
+        </div>
+        <div id="catBars"><div class="empty-state">No expenses yet. Add your first one!</div></div>
+      </div>
+      <div class="section-block">
+        <div class="section-block__header">
+          <h2 class="section-block__title">Recent Expenses</h2>
+          <button class="link-btn" data-page="records">View All →</button>
+        </div>
+        <div id="recentList"><div class="empty-state">No expenses recorded yet.</div></div>
+      </div>
+    </section>
+
+    <!-- ADD EXPENSE -->
+    <section class="page" id="page-add" aria-labelledby="add-h1">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="add-h1">Add Expense</h1>
+          <p class="page-sub">Record a new expense entry</p>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-group">
+          <label class="form-label" for="expDesc">Description <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" class="form-input" id="expDesc" placeholder="e.g. Lunch at canteen" autocomplete="off" aria-required="true"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="expAmount">Amount (₹) <span class="req" aria-hidden="true">*</span></label>
+            <input type="number" class="form-input" id="expAmount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" aria-required="true"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="expDate">Date <span class="req" aria-hidden="true">*</span></label>
+            <input type="date" class="form-input" id="expDate" aria-required="true"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="form-label" id="catLabel">Category <span class="req" aria-hidden="true">*</span></span>
+          <div class="cat-picker" id="catPicker" role="group" aria-labelledby="catLabel">
+            <button class="cat-btn active" data-cat="Food" aria-pressed="true">🍔 Food</button>
+            <button class="cat-btn" data-cat="Travel" aria-pressed="false">🚌 Travel</button>
+            <button class="cat-btn" data-cat="Study" aria-pressed="false">📚 Study</button>
+            <button class="cat-btn" data-cat="Health" aria-pressed="false">💊 Health</button>
+            <button class="cat-btn" data-cat="Entertainment" aria-pressed="false">🎮 Entertain</button>
+            <button class="cat-btn" data-cat="Shopping" aria-pressed="false">🛍️ Shopping</button>
+            <button class="cat-btn" data-cat="Other" aria-pressed="false">📦 Other</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expNote">Note (optional)</label>
+          <textarea class="form-input form-textarea" id="expNote" placeholder="Any extra details…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn--ghost" id="clearForm">Clear</button>
+          <button class="btn btn--primary" id="addExpenseBtn">Save Expense</button>
+        </div>
+        <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+      </div>
+      <div class="section-block" style="margin-top:1.5rem">
+        <h2 class="section-block__title">Quick Tips 💡</h2>
+        <div class="tips-grid">
+          <div class="tip-card">📌 Track every expense, no matter how small.</div>
+          <div class="tip-card">📅 Log expenses daily to avoid forgetting.</div>
+          <div class="tip-card">🎯 Set a monthly budget and stick to it.</div>
+          <div class="tip-card">📊 Review your analysis weekly to stay aware.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECORDS -->
+    <section class="page" id="page-records" aria-labelledby="rec-h1">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="rec-h1">Records</h1>
+          <p class="page-sub">All your expense entries</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <label for="filterMonth" class="sr-only">Filter by month</label>
+        <select class="filter-select" id="filterMonth"><option value="all">All Months</option></select>
+        <label for="filterCat" class="sr-only">Filter by category</label>
+        <select class="filter-select" id="filterCat">
+          <option value="all">All Categories</option>
+          <option value="Food">🍔 Food</option>
+          <option value="Travel">🚌 Travel</option>
+          <option value="Study">📚 Study</option>
+          <option value="Health">💊 Health</option>
+          <option value="Entertainment">🎮 Entertainment</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Other">📦 Other</option>
+        </select>
+        <label for="sortBy" class="sr-only">Sort by</label>
+        <select class="filter-select" id="sortBy">
+          <option value="date-desc">Newest First</option>
+          <option value="date-asc">Oldest First</option>
+          <option value="amt-desc">Highest Amount</option>
+          <option value="amt-asc">Lowest Amount</option>
+        </select>
+        <button class="btn btn--ghost btn--sm" id="clearAllBtn">🗑 Clear All</button>
+      </div>
+      <div id="recordsSummary" aria-live="polite" style="margin-bottom:1rem"></div>
+      <div id="recordsList" aria-live="polite"><div class="empty-state">No expenses found.</div></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="page" id="page-calendar" aria-labelledby="cal-h1">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="cal-h1">Calendar</h1>
+          <p class="page-sub">Daily spending overview</p>
+        </div>
+        <div class="cal-nav" role="group" aria-label="Month navigation">
+          <button class="btn btn--ghost btn--sm" id="calPrev" aria-label="Previous month">&#8249;</button>
+          <span class="cal-month-label" id="calMonthLabel" aria-live="polite"></span>
+          <button class="btn btn--ghost btn--sm" id="calNext" aria-label="Next month">&#8250;</button>
+        </div>
+      </div>
+
+      <!-- Calendar box -->
+      <div class="cal-card">
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="cal-legend-dot cal-legend-dot--none"></span>No spend</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot cal-legend-dot--low"></span>Low</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot cal-legend-dot--mid"></span>Medium</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot cal-legend-dot--high"></span>High</span>
+          <span class="cal-legend-item"><span class="cal-legend-dot cal-legend-dot--today"></span>Today</span>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="Calendar"></div>
+        <!-- Stats strip -->
+        <div class="cal-stats-strip" id="calStatsStrip">
+          <div class="cal-stat-cell"><span class="cal-stat-cell__val" id="csTotal">—</span><span class="cal-stat-cell__label">Month Total</span></div>
+          <div class="cal-stat-cell"><span class="cal-stat-cell__val" id="csTxn">—</span><span class="cal-stat-cell__label">Transactions</span></div>
+          <div class="cal-stat-cell"><span class="cal-stat-cell__val" id="csDays">—</span><span class="cal-stat-cell__label">Active Days</span></div>
+          <div class="cal-stat-cell"><span class="cal-stat-cell__val" id="csAvg">—</span><span class="cal-stat-cell__label">Avg / Day</span></div>
+          <div class="cal-stat-cell"><span class="cal-stat-cell__val" id="csPeak">—</span><span class="cal-stat-cell__label">Peak Day</span></div>
+        </div>
+      </div>
+
+      <!-- Budget usage bar (only shown if budget is set) -->
+      <div class="cal-budget-row" id="calBudgetRow" style="display:none">
+        <div class="cal-budget-row__head">
+          <span class="cal-budget-row__title">📊 Monthly Budget Usage</span>
+          <span class="cal-budget-row__pct" id="calBudgetPct">0%</span>
+        </div>
+        <div class="cal-budget-bar">
+          <div class="cal-budget-fill" id="calBudgetFill" style="width:0%"></div>
+        </div>
+        <div class="cal-budget-row__labels">
+          <span id="calBudgetSpent">Spent: ₹0</span>
+          <span id="calBudgetOf">of ₹0</span>
+        </div>
+      </div>
+
+      <!-- Day detail -->
+      <div class="section-block" id="calDayDetail" style="display:none" aria-live="polite">
+        <div class="section-block__header">
+          <h2 class="section-block__title" id="calDayTitle">Expenses on —</h2>
+          <span class="records-tag" id="calDayTag"></span>
+        </div>
+        <div id="calDayList"></div>
+      </div>
+    </section>
+
+    <!-- ANALYSIS -->
+    <section class="page" id="page-analysis" aria-labelledby="ana-h1">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="ana-h1">Analysis</h1>
+          <p class="page-sub">Deep dive into your spending habits</p>
+        </div>
+        <label for="analysisMonth" class="sr-only">Select month</label>
+        <select class="filter-select" id="analysisMonth"><option value="all">All Time</option></select>
+      </div>
+      <div class="analysis-stats" id="analysisStats" aria-live="polite"></div>
+      <div class="section-block">
+        <h2 class="section-block__title">Category Breakdown</h2>
+        <div id="breakdownTable"><div class="empty-state">Add expenses to see analysis.</div></div>
+      </div>
+      <div class="section-block">
+        <h2 class="section-block__title">Monthly Trend</h2>
+        <div id="trendChart"><div class="empty-state">Need at least 1 month of data.</div></div>
+      </div>
+      <div class="section-block">
+        <h2 class="section-block__title">Smart Insights 🧠</h2>
+        <div id="insightsList"><div class="empty-state">Insights will appear as you log expenses.</div></div>
+      </div>
+    </section>
+
+    <!-- BUDGET -->
+    <section class="page" id="page-budget" aria-labelledby="bud-h1">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="bud-h1">Budget Planner</h1>
+          <p class="page-sub">Set limits and track your goals</p>
+        </div>
+      </div>
+
+      <div class="budget-card">
+        <div class="budget-card__header">
+          <div>
+            <div class="budget-card__title">Monthly Budget</div>
+            <div class="budget-card__sub" id="budgetMonthLabel"></div>
+          </div>
+          <button class="btn btn--ghost btn--sm" id="editBudgetBtn">Edit</button>
+        </div>
+        <div class="budget-card__amount" id="budgetAmount" aria-live="polite">Not Set</div>
+        <div id="budgetProgressWrap" style="display:none">
+          <div class="budget-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="budget-progress-fill" id="budgetFill"></div>
+          </div>
+          <div class="budget-progress-labels">
+            <span id="budgetSpentLabel">Spent: ₹0</span>
+            <span id="budgetLeftLabel">Left: ₹0</span>
+          </div>
+        </div>
+        <div id="budgetSetForm">
+          <label for="budgetInput" class="sr-only">Monthly budget amount</label>
+          <input type="number" class="form-input" id="budgetInput" placeholder="Enter monthly budget (₹)" min="0" inputmode="numeric" style="margin-top:1rem"/>
+          <div class="form-actions" style="margin-top:1rem">
+            <button class="btn btn--ghost btn--sm" id="cancelBudgetBtn" style="display:none">Cancel</button>
+            <button class="btn btn--primary" id="saveBudgetBtn">Set Budget</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Budget Split -->
+      <div class="section-block">
+        <div class="section-block__header">
+          <h2 class="section-block__title">Custom Budget Split 🎛️</h2>
+          <span class="split-badge" id="splitTotalBadge">100%</span>
+        </div>
+        <p class="split-desc">Drag sliders to set your own split. Total must equal 100%.</p>
+        <div class="split-sliders" id="splitSliders">
+          <div class="split-row">
+            <span class="split-icon" aria-hidden="true">🏠</span>
+            <label class="split-label" for="splitNeeds">Needs</label>
+            <div class="split-track-wrap">
+              <input type="range" class="split-range" id="splitNeeds" min="0" max="100" value="50" aria-label="Needs percentage"/>
+              <div class="split-track-fill" id="splitNeedsFill" style="width:50%"></div>
+            </div>
+            <span class="split-val" id="splitNeedsVal" aria-live="polite">50%</span>
+          </div>
+          <div class="split-row">
+            <span class="split-icon" aria-hidden="true">🎉</span>
+            <label class="split-label" for="splitWants">Wants</label>
+            <div class="split-track-wrap">
+              <input type="range" class="split-range" id="splitWants" min="0" max="100" value="30" aria-label="Wants percentage"/>
+              <div class="split-track-fill split-track-fill--wants" id="splitWantsFill" style="width:30%"></div>
+            </div>
+            <span class="split-val" id="splitWantsVal" aria-live="polite">30%</span>
+          </div>
+          <div class="split-row">
+            <span class="split-icon" aria-hidden="true">🏦</span>
+            <label class="split-label" for="splitSave">Savings</label>
+            <div class="split-track-wrap">
+              <input type="range" class="split-range" id="splitSave" min="0" max="100" value="20" aria-label="Savings percentage"/>
+              <div class="split-track-fill split-track-fill--save" id="splitSaveFill" style="width:20%"></div>
+            </div>
+            <span class="split-val" id="splitSaveVal" aria-live="polite">20%</span>
+          </div>
+        </div>
+        <div id="splitWarning" class="split-warning" style="display:none" role="alert">⚠️ Total must equal 100% — currently <span id="splitCurrentTotal">100</span>%</div>
+        <div id="ruleCards" class="rule-cards" aria-live="polite"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block__header">
+          <h2 class="section-block__title">Category Limits</h2>
+          <span style="font-size:.8rem;color:var(--text-muted)">Optional per-category limits</span>
+        </div>
+        <div id="catBudgets"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="main js 2.js"></script>
+</body>
+</html>
